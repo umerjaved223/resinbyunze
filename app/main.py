@@ -16,14 +16,25 @@ from app.seed import seed_database
 from app.settings_service import get_all_settings
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+_db_initialized = False
+
+
+def ensure_db_initialized():
+    global _db_initialized
+    if _db_initialized:
+        return
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         seed_database(db)
+        _db_initialized = True
     finally:
         db.close()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_db_initialized()
     yield
 
 
@@ -32,7 +43,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Production CORS support for Netlify frontend
+# Ensure SQLite tables & seed data exist even under WSGI (a2wsgi on PythonAnywhere)
+ensure_db_initialized()
+
+# Production CORS support
 default_origins = [
     "https://magnificent-faun-f273fa.netlify.app",
     "http://localhost:8000",
@@ -48,16 +62,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Persistent uploads directory (supports Render/Railway mounted disk via UPLOAD_DIR env var)
+# Absolute paths for PythonAnywhere & cross-platform compatibility
+STATIC_DIR = os.path.abspath(os.path.join(str(BASE_DIR), "static"))
+TEMPLATES_DIR = os.path.abspath(os.path.join(str(BASE_DIR), "templates"))
+DEFAULT_UPLOADS_DIR = os.path.abspath(os.path.join(STATIC_DIR, "uploads"))
+
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "").strip()
 if UPLOAD_DIR:
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-    app.mount("/static/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+    abs_upload = os.path.abspath(UPLOAD_DIR)
+    os.makedirs(abs_upload, exist_ok=True)
+    app.mount("/static/uploads", StaticFiles(directory=abs_upload), name="uploads")
 else:
-    os.makedirs(str(BASE_DIR / "static" / "uploads"), exist_ok=True)
+    os.makedirs(DEFAULT_UPLOADS_DIR, exist_ok=True)
 
-app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 app.include_router(api_public.router)
 app.include_router(api_auth.router)
