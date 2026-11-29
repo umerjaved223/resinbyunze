@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — {{ settings.site_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ settings.favicon_url or '/static/favicon.svg' }}">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css?v=2">
+</head>
+<body>
+  <aside class="adm-sidebar">
+    <div class="adm-brand">{{ settings.site_name }}<div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.66rem;letter-spacing:.18em;color:#E8B4BC;margin-top:4px;">ADMIN STUDIO</div></div>
+    <nav class="adm-nav">
+      <button class="adm-nav-item active" data-tab="dashboard" onclick="Admin.switchTab('dashboard', this)">◈ Dashboard Overview</button>
+      <button class="adm-nav-item" data-tab="products" onclick="Admin.switchTab('products', this)">✦ Products</button>
+      <button class="adm-nav-item" data-tab="categories" onclick="Admin.switchTab('categories', this)">❖ Categories</button>
+      <button class="adm-nav-item" data-tab="orders" onclick="Admin.switchTab('orders', this)">♡ Orders</button>
+      <button class="adm-nav-item" data-tab="customers" onclick="Admin.switchTab('customers', this)">☺ Customers</button>
+      <button class="adm-nav-item" data-tab="theme" onclick="Admin.switchTab('theme', this)">✿ Website Design & Theme</button>
+      <button class="adm-nav-item" data-tab="animations" onclick="Admin.switchTab('animations', this)">✧ Animation & Motion</button>
+      <button class="adm-nav-item" data-tab="coupons" onclick="Admin.switchTab('coupons', this)">★ Coupons</button>
+      <button class="adm-nav-item" data-tab="settings" onclick="Admin.switchTab('settings', this)">⚙ Store & Payment Settings</button>
+      <button class="adm-nav-item" data-tab="inbox" onclick="Admin.switchTab('inbox', this)">✉ Messages & Newsletter</button>
+    </nav>
+    <div style="padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:8px;">
+      <a href="/" target="_blank" class="adm-nav-item" style="text-decoration:none;">↗ View Live Website</a>
+      <button class="adm-nav-item" style="color:#F5B7B1;" onclick="Admin.logout()">⎋ Logout</button>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <h2 id="admPageTitle" style="font-size:1.75rem;">Dashboard Overview</h2>
+      <div style="display:flex;align-items:center;gap:14px;font-size:.86rem;">
+        <span>Signed in as <strong id="adminSignedInName">{{ admin_user.full_name }}</strong></span>
+        <a href="/" target="_blank" class="adm-btn adm-btn-outline adm-btn-sm">Live Store ↗</a>
+      </div>
+    </header>
+    <main id="admContent" class="adm-content">Loading...</main>
+  </div>
+
+  <!-- Generic Admin Modal -->
+  <div id="admModalBackdrop" class="adm-modal-backdrop" onclick="if(event.target===this)Admin.closeModal()">
+    <div id="admModalBox" class="adm-modal"></div>
+  </div>
+
+  <script src="/static/js/config.js?v=2"></script>
+  <script src="/static/js/admin.js?v=2"></script>
+</body>
+</html>

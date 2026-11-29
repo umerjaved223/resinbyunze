@@ -1,0 +1,365 @@
+/* ============================================================
+   RESINBYUNZE — Luxury Animation & Motion System
+   Dynamically controlled via Admin Panel settings & CSS variables
+   Respects prefers-reduced-motion & optimized for mobile GPUs
+   ============================================================ */
+
+:root {
+  --anim-duration: 650ms;
+  --anim-delay: 80ms;
+  --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --anim-distance: 26px;
+  --anim-lift: -7px;
+  --anim-zoom: 1.06;
+  --anim-glow: rgba(197, 155, 95, 0.24);
+}
+
+/* Intensity presets */
+html[data-anim-intensity="subtle"] {
+  --anim-distance: 14px;
+  --anim-lift: -4px;
+  --anim-zoom: 1.03;
+  --anim-glow: rgba(197, 155, 95, 0.14);
+}
+html[data-anim-intensity="medium"] {
+  --anim-distance: 26px;
+  --anim-lift: -7px;
+  --anim-zoom: 1.06;
+  --anim-glow: rgba(197, 155, 95, 0.24);
+}
+html[data-anim-intensity="rich"] {
+  --anim-distance: 40px;
+  --anim-lift: -11px;
+  --anim-zoom: 1.09;
+  --anim-glow: rgba(197, 155, 95, 0.36);
+}
+
+/* Master OFF or Style NONE or Reduced Motion */
+html[data-anim-enabled="false"] *,
+html[data-anim-enabled="false"] *::before,
+html[data-anim-enabled="false"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-anim-enabled="false"] .rbu-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+html[data-anim-enabled="false"] .rbu-floating-decor,
+html[data-anim-enabled="false"] .rbu-sparkle-layer,
+html[data-anim-floating="false"] .rbu-floating-decor,
+html[data-anim-sparkles="false"] .rbu-sparkle-layer {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .rbu-reveal { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .rbu-floating-decor, .rbu-sparkle-layer { display: none !important; }
+}
+
+/* ---------- 1. Page Transitions & Top Loading Bar ---------- */
+.rbu-page-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary-dark));
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.35s var(--anim-ease), opacity 0.3s ease;
+}
+html[data-anim-enabled="true"][data-anim-page="true"] .rbu-page-loader.active {
+  opacity: 1;
+  width: 85%;
+}
+html[data-anim-enabled="true"][data-anim-page="true"] .rbu-page-loader.done {
+  opacity: 0;
+  width: 100%;
+}
+
+html[data-anim-enabled="true"][data-anim-page="true"] main#pageRoot {
+  animation: rbuPageEnter var(--anim-duration) var(--anim-ease) both;
+}
+@keyframes rbuPageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 2. Sticky Header & Navigation Motion ---------- */
+html[data-anim-enabled="true"][data-anim-nav="true"] .site-header {
+  transition: background 0.32s var(--anim-ease), box-shadow 0.32s var(--anim-ease), height 0.32s var(--anim-ease);
+}
+html[data-anim-enabled="true"][data-anim-nav="true"] .site-header.is-scrolled {
+  background: rgba(253, 251, 247, 0.97);
+  box-shadow: 0 10px 30px rgba(58, 43, 38, 0.09);
+}
+html[data-anim-enabled="true"][data-anim-nav="true"] .mobile-drawer.open a {
+  animation: rbuSlideStagger 0.38s var(--anim-ease) both;
+}
+@keyframes rbuSlideStagger {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- 3. Hero Section Luxury Animations ---------- */
+html[data-anim-enabled="true"][data-anim-hero="true"] .hero-bg {
+  animation: rbuHeroZoom 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes rbuHeroZoom {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.07); }
+}
+
+html[data-anim-enabled="true"][data-anim-hero="true"] .hero-badge {
+  animation: rbuHeroText var(--anim-duration) var(--anim-ease) 80ms both;
+}
+html[data-anim-enabled="true"][data-anim-hero="true"] .hero-title {
+  animation: rbuHeroText var(--anim-duration) var(--anim-ease) 180ms both;
+}
+html[data-anim-enabled="true"][data-anim-hero="true"] .hero-subtitle {
+  animation: rbuHeroText var(--anim-duration) var(--anim-ease) 300ms both;
+}
+html[data-anim-enabled="true"][data-anim-hero="true"] .hero-cta {
+  animation: rbuHeroText var(--anim-duration) var(--anim-ease) 420ms both;
+}
+@keyframes rbuHeroText {
+  from { opacity: 0; transform: translateY(var(--anim-distance)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shimmer effect on luxury primary buttons */
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-primary,
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-blush {
+  position: relative;
+  overflow: hidden;
+}
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-primary::after,
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-blush::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s var(--anim-ease);
+  pointer-events: none;
+}
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-primary:hover::after,
+html[data-anim-enabled="true"][data-anim-sparkles="true"] .btn-blush:hover::after {
+  left: 140%;
+}
+
+/* ---------- 4. Floating Floral Decorations & Sparkles ---------- */
+.rbu-floating-decor,
+.rbu-sparkle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.rbu-petal {
+  position: absolute;
+  opacity: 0.34;
+  color: var(--color-accent);
+  animation: rbuFloatPetal 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.rbu-petal.petal-1 { top: 14%; right: 10%; width: 54px; animation-duration: 8.5s; }
+.rbu-petal.petal-2 { bottom: 16%; left: 46%; width: 42px; animation-duration: 10.5s; animation-delay: 1.2s; color: var(--color-primary-dark); }
+.rbu-petal.petal-3 { top: 22%; left: 3%; width: 34px; animation-duration: 11.5s; animation-delay: 0.6s; }
+@keyframes rbuFloatPetal {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(8px, -14px, 0) rotate(10deg); }
+  100% { transform: translate3d(-6px, -24px, 0) rotate(-8deg); }
+}
+
+.rbu-sparkle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF8E7 0%, var(--color-accent) 60%, transparent 100%);
+  box-shadow: 0 0 10px var(--color-accent);
+  opacity: 0;
+  animation: rbuSparkleTwinkle 4.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes rbuSparkleTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) translateY(0); }
+  50% { opacity: 0.85; transform: scale(1.15) translateY(-10px); }
+}
+
+/* ---------- 5. Scroll Reveal Engine (8 Styles — Progressive & Failsafe) ---------- */
+/* By default .rbu-reveal is ALWAYS visible (opacity: 1).
+   Only elements explicitly armed by motion.js (.rbu-will-reveal) animate in,
+   so products and images can NEVER stay invisible if JS fails. */
+.rbu-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+html.rbu-motion-ready[data-anim-enabled="true"][data-anim-scroll="true"] .rbu-reveal.rbu-will-reveal:not(.is-visible) {
+  opacity: 0;
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform var(--anim-duration) var(--anim-ease),
+    clip-path var(--anim-duration) var(--anim-ease);
+  transition-delay: var(--rbu-stagger, var(--anim-delay));
+  will-change: opacity, transform;
+}
+
+html.rbu-motion-ready[data-anim-style="fade-in"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: none; }
+html.rbu-motion-ready[data-anim-style="fade-up"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: translateY(var(--anim-distance)); }
+html.rbu-motion-ready[data-anim-style="slide-up"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: translateY(calc(var(--anim-distance) * 1.45)); }
+html.rbu-motion-ready[data-anim-style="slide-down"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: translateY(calc(var(--anim-distance) * -1.2)); }
+html.rbu-motion-ready[data-anim-style="zoom-in"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: scale(0.92); }
+html.rbu-motion-ready[data-anim-style="zoom-out"] .rbu-reveal.rbu-will-reveal:not(.is-visible) { transform: scale(1.06); }
+html.rbu-motion-ready[data-anim-style="reveal"] .rbu-reveal.rbu-will-reveal:not(.is-visible) {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(12px);
+}
+html[data-anim-style="none"] .rbu-reveal,
+html[data-anim-style="none"] .rbu-reveal.rbu-will-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  transition: none !important;
+}
+
+html.rbu-motion-ready[data-anim-enabled="true"][data-anim-scroll="true"] .rbu-reveal.rbu-will-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform var(--anim-duration) var(--anim-ease),
+    clip-path var(--anim-duration) var(--anim-ease);
+  transition-delay: var(--rbu-stagger, 0ms);
+}
+
+/* ---------- 6. Product & Category Hover Effects ---------- */
+html[data-anim-enabled="true"][data-anim-hover="true"] .product-card:hover,
+html[data-anim-enabled="true"][data-anim-hover="true"] .category-card:hover {
+  transform: translateY(var(--anim-lift));
+  box-shadow: 0 18px 38px var(--anim-glow), 0 8px 20px rgba(58, 43, 38, 0.08);
+  border-color: rgba(197, 155, 95, 0.42);
+}
+html[data-anim-enabled="true"][data-anim-hover="true"] .product-card:hover .product-media img,
+html[data-anim-enabled="true"][data-anim-hover="true"] .category-card:hover .category-img-wrap img {
+  transform: scale(var(--anim-zoom));
+}
+html[data-anim-hover="false"] .product-card:hover,
+html[data-anim-hover="false"] .category-card:hover {
+  transform: none !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+html[data-anim-hover="false"] .product-card:hover img,
+html[data-anim-hover="false"] .category-card:hover img {
+  transform: none !important;
+}
+
+/* Wishlist heart pop */
+@keyframes rbuHeartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.38); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+html[data-anim-enabled="true"][data-anim-hover="true"] .wishlist-fab.heart-pop {
+  animation: rbuHeartPop 0.42s var(--anim-ease);
+}
+
+/* ---------- 7. Shopping Cart & Checkout Progress Animations ---------- */
+@keyframes rbuCartBounce {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.24) rotate(-8deg); }
+  60% { transform: scale(0.94) rotate(5deg); }
+}
+html[data-anim-enabled="true"][data-anim-cart="true"] .cart-btn-bounce {
+  animation: rbuCartBounce 0.52s var(--anim-ease);
+}
+
+@keyframes rbuAddPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+html[data-anim-enabled="true"][data-anim-cart="true"] .btn-added-flash {
+  animation: rbuAddPulse 0.35s var(--anim-ease);
+  background: #1C7C42 !important;
+  color: #fff !important;
+}
+
+/* Checkout Progress Stepper */
+.checkout-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto 34px;
+  max-width: 640px;
+}
+.checkout-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.checkout-step-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-soft);
+  background: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  transition: all 0.35s var(--anim-ease);
+}
+.checkout-step.active, .checkout-step.done { color: var(--color-text); }
+.checkout-step.active .checkout-step-dot {
+  background: var(--color-text);
+  color: #fff;
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 5px rgba(197, 155, 95, 0.22);
+}
+.checkout-step.done .checkout-step-dot {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+}
+.checkout-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border-soft);
+  margin: 0 12px;
+  position: relative;
+  overflow: hidden;
+}
+.checkout-step-line-fill {
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.55s var(--anim-ease);
+}
+
+/* Mobile GPU optimization */
+@media (max-width: 768px) {
+  :root { --anim-distance: 16px; --anim-lift: -4px; }
+  .rbu-petal.petal-2, .rbu-petal.petal-3 { display: none; }
+}

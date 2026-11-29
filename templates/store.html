@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"
+  data-anim-enabled="{{ settings.anim_enabled }}"
+  data-anim-style="{{ settings.anim_style }}"
+  data-anim-intensity="{{ settings.anim_intensity }}"
+  data-anim-hero="{{ settings.anim_hero_enabled }}"
+  data-anim-nav="{{ settings.anim_nav_enabled }}"
+  data-anim-hover="{{ settings.anim_hover_enabled }}"
+  data-anim-scroll="{{ settings.anim_scroll_enabled }}"
+  data-anim-page="{{ settings.anim_page_transitions }}"
+  data-anim-cart="{{ settings.anim_cart_enabled }}"
+  data-anim-floating="{{ settings.anim_floating_decor }}"
+  data-anim-sparkles="{{ settings.anim_sparkles_enabled }}"
+>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ meta_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  <meta name="keywords" content="{{ settings.seo_keywords }}">
+  {% if settings.favicon_url %}
+  <link rel="icon" href="{{ settings.favicon_url }}">
+  {% else %}
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  {% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family={{ settings.font_heading | replace(' ', '+') }}:wght@400;500;600;700&family={{ settings.font_body | replace(' ', '+') }}:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/store.css?v=2">
+  <link rel="stylesheet" href="/static/css/motion.css?v=2">
+  <style>
+    :root {
+      --color-primary: {{ settings.color_primary }};
+      --color-primary-dark: {{ settings.color_primary_dark }};
+      --color-accent: {{ settings.color_accent }};
+      --color-bg: {{ settings.color_bg }};
+      --color-surface: {{ settings.color_surface }};
+      --color-text: {{ settings.color_text }};
+      --color-text-muted: {{ settings.color_text_muted }};
+      --font-heading: '{{ settings.font_heading }}', Georgia, serif;
+      --font-body: '{{ settings.font_body }}', -apple-system, BlinkMacSystemFont, sans-serif;
+      --anim-duration: {{ settings.anim_duration_ms }}ms;
+      --anim-delay: {{ settings.anim_delay_ms }}ms;
+    }
+  </style>
+</head>
+<body>
+  <div id="rbuPageLoader" class="rbu-page-loader" aria-hidden="true"></div>
+
+  <!-- Announcement Bar -->
+  {% if settings.announcement_enabled == 'true' %}
+  <div id="announcementBar" class="announcement-bar">
+    <a href="{{ settings.announcement_link or '/shop' }}">{{ settings.announcement_text }}</a>
+  </div>
+  {% endif %}
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="icon-btn mobile-menu-btn" onclick="Store.openMobileMenu()" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="/" class="brand-logo" aria-label="{{ settings.site_name }}">
+          {% if settings.logo_url %}
+          <img src="{{ settings.logo_url }}" alt="{{ settings.site_name }}">
+          {% else %}
+          <span class="brand-wordmark">{{ settings.site_name }}</span>
+          <span class="brand-mark-dot"></span>
+          {% endif %}
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" class="nav-link {% if page_id == 'home' %}active{% endif %}">Home</a>
+        <a href="/shop" class="nav-link {% if page_id == 'shop' %}active{% endif %}">Shop</a>
+        <div class="nav-dropdown">
+          <a href="/#categories" class="nav-link {% if page_id == 'category' %}active{% endif %}">Categories ▾</a>
+          <div class="mega-menu">
+            <div id="megaMenuGrid" class="mega-grid">
+              {% for cat in categories %}
+              <a href="/category/{{ cat.slug }}" class="mega-item">
+                <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+                <span>{{ cat.name }}</span>
+              </a>
+              {% endfor %}
+              <div class="mega-subs">
+                <strong style="color:var(--color-accent);">Resin Jewellery:</strong>
+                <a href="/category/earrings" class="mega-sub-pill">Earrings</a>
+                <a href="/category/pendants" class="mega-sub-pill">Pendants</a>
+                <a href="/category/bracelets" class="mega-sub-pill">Bracelets</a>
+                <a href="/category/rings" class="mega-sub-pill">Rings</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="/customized-gifts" class="nav-link {% if page_id == 'customized' %}active{% endif %}">Customized Gifts</a>
+        <a href="/about" class="nav-link {% if page_id == 'about' %}active{% endif %}">About Us</a>
+        <a href="/contact" class="nav-link {% if page_id == 'contact' %}active{% endif %}">Contact Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" onclick="Store.openSearchModal()" title="Search" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <a href="/account" class="icon-btn" title="My Account" aria-label="My Account">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <a href="/wishlist" class="icon-btn" title="Wishlist" aria-label="Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="wishlistCountBadge" class="icon-badge" style="display:none;">0</span>
+        </a>
+        <button id="headerCartBtn" class="icon-btn" onclick="Store.openCartDrawer()" title="Shopping Cart" aria-label="Shopping Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="cartCountBadge" class="icon-badge" style="display:none;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Mount -->
+  <main id="pageRoot" style="min-height:60vh;"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-wordmark" style="color:#fff;margin-bottom:14px;">{{ settings.site_name }}</div>
+          <p style="font-size:.88rem;line-height:1.75;color:rgba(253,251,247,0.72);">{{ settings.about_short }}</p>
+          <div class="social-row">
+            {% if settings.social_instagram %}<a class="social-pill" href="{{ settings.social_instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            {% if settings.social_facebook %}<a class="social-pill" href="{{ settings.social_facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+            {% if settings.social_tiktok %}<a class="social-pill" href="{{ settings.social_tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+            {% if settings.social_pinterest %}<a class="social-pill" href="{{ settings.social_pinterest }}" target="_blank" rel="noopener">Pinterest</a>{% endif %}
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-title">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/shop">Shop All</a></li>
+            <li><a href="/customized-gifts">Customized Gifts</a></li>
+            <li><a href="/track-order">Track Your Order</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/contact">Contact Us</a></li>
+            <li><a href="/admin">Admin Panel</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Collections</h4>
+          <ul id="footerCategoriesList" class="footer-links">
+            {% for cat in categories[:8] %}
+            <li><a href="/category/{{ cat.slug }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">Policies & Contact</h4>
+          <ul class="footer-links" style="margin-bottom:16px;">
+            <li><a href="/policy/privacy">Privacy Policy</a></li>
+            <li><a href="/policy/returns">Return Policy</a></li>
+            <li><a href="/policy/shipping">Shipping Policy</a></li>
+            <li><a href="/policy/terms">Terms & Conditions</a></li>
+          </ul>
+          <div style="font-size:.84rem;color:rgba(253,251,247,0.72);line-height:1.7;">
+            <div>{{ settings.store_email }}</div>
+            <div>{{ settings.store_phone }}</div>
+            <div>{{ settings.store_address }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 {{ settings.site_name }}. All rights reserved. Handcrafted with love.</span>
+        <span>Luxury Handmade Resin Art & Personalized Gifts</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Overlays & Drawers -->
+  <div id="backdrop" class="overlay-backdrop" onclick="Store.closeAllOverlays()"></div>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--border-soft);">
+      <strong style="font-family:var(--font-heading);font-size:1.5rem;letter-spacing:.12em;">{{ settings.site_name }}</strong>
+      <button onclick="Store.closeAllOverlays()" style="font-size:1.5rem;">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:.98rem;">
+      <a href="/">Home</a>
+      <a href="/shop">Shop All</a>
+      <a href="/customized-gifts">Customized Gifts</a>
+      <a href="/track-order">Track Order</a>
+      <a href="/about">About Us</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/account">My Account</a>
+      <a href="/wishlist">My Wishlist</a>
+      <hr style="border:none;border-top:1px solid var(--border-soft);margin:6px 0;">
+      <strong style="font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--color-accent);">Categories</strong>
+      <div id="mobileDrawerCategories" style="display:flex;flex-direction:column;gap:10px;">
+      {% for cat in categories %}
+      <a href="/category/{{ cat.slug }}" style="font-size:.9rem;color:var(--color-text-muted);">{{ cat.name }}</a>
+      {% endfor %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-out Cart Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-label="Shopping Bag">
+    <div class="drawer-header">
+      <h3 style="font-size:1.55rem;">Your Shopping Bag</h3>
+      <button onclick="Store.closeAllOverlays()" style="font-size:1.6rem;">×</button>
+    </div>
+    <div id="cartDrawerBody" class="drawer-body"></div>
+    <div id="cartDrawerFooter" class="drawer-footer"></div>
+  </aside>
+
+  <!-- Quick View Modal -->
+  <div id="quickViewModal" class="modal-box">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+      <button onclick="Store.closeAllOverlays()" style="font-size:1.5rem;">×</button>
+    </div>
+    <div id="quickViewContent"></div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="modal-box" style="max-width:720px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-size:1.6rem;">Search Creations</h3>
+      <button onclick="Store.closeAllOverlays()" style="font-size:1.5rem;">×</button>
+    </div>
+    <input id="globalSearchInput" class="input-control" style="width:100%;font-size:1rem;padding:14px 16px;margin-bottom:18px;" placeholder="Search resin earrings, Nikah plaques, name keychains..." oninput="Store.runGlobalSearch(this.value)">
+    <div id="globalSearchResults"></div>
+  </div>
+
+  <!-- Floating WhatsApp Contact Button -->
+  {% if settings.whatsapp_number %}
+  <a id="whatsappFloatBtn" class="whatsapp-float" href="https://wa.me/{{ settings.whatsapp_number }}?text={{ settings.whatsapp_message | urlencode }}" target="_blank" rel="noopener" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor"><path d="M16 3C8.83 3 3 8.83 3 16c0 2.3.6 4.54 1.74 6.52L3 29l6.66-1.72A12.93 12.93 0 0 0 16 29c7.17 0 13-5.83 13-13S23.17 3 16 3zm0 23.62c-2.06 0-4.08-.56-5.84-1.61l-.42-.25-3.95 1.02 1.05-3.85-.27-.44A10.58 10.58 0 0 1 5.38 16C5.38 10.14 10.14 5.38 16 5.38S26.62 10.14 26.62 16 21.86 26.62 16 26.62zm5.81-7.93c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.72-.98-2.36-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65 0 1.56 1.14 3.07 1.3 3.29.16.21 2.24 3.42 5.42 4.8.76.33 1.35.52 1.81.67.76.24 1.45.21 2 .13.61-.09 1.88-.77 2.15-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37z"/></svg>
+  </a>
+  {% endif %}
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    window.PAGE_ID = "{{ page_id }}";
+    window.INITIAL_CATEGORY_SLUG = "{{ initial_category_slug or '' }}";
+    window.INITIAL_PRODUCT_SLUG = "{{ initial_product_slug or '' }}";
+    window.INITIAL_POLICY_SLUG = "{{ initial_policy_slug or '' }}";
+  </script>
+  <script src="/static/js/config.js?v=2"></script>
+  <script src="/static/js/motion.js?v=2"></script>
+  <script src="/static/js/store.js?v=2"></script>
+</body>
+</html>

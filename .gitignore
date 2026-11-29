@@ -1,0 +1,25 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets & environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & private customer/order data (NEVER commit)
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/*.sqlite3
+
+# Runtime user/admin uploads (keep demo images in static/images/ tracked)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Build & deploy caches
+.netlify/
+netlify_dist/
